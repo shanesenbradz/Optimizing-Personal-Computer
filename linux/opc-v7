@@ -1,0 +1,10 @@
+#!/bin/sh
+# OPC V7 for Linux launcher. Picks a Python that has GTK 3 bindings,
+# preferring the system one (pyenv or conda pythons usually lack them).
+DIR=$(dirname "$(readlink -f "$0")")
+for PY in /usr/bin/python3 /usr/local/bin/python3 python3; do
+    if command -v "$PY" >/dev/null 2>&1 && "$PY" -c "import gi" >/dev/null 2>&1; then
+        exec "$PY" "$DIR/opc-v7-linux.py" "$@"
+    fi
+done
+exec python3 "$DIR/opc-v7-linux.py" "$@"
