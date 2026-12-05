@@ -1,9 +1,9 @@
 <p align="center"><img src="docs/logo.png" width="140" alt="OPC V7 logo"></p>
 
 <h1 align="center">OPC V7</h1>
-<p align="center"><b>Optimal Performance Cleaner</b> for Windows 10 and 11<br>by Bradley Williams</p>
+<p align="center"><b>Optimal Performance Cleaner</b> for Windows 10 and 11, and now Linux<br>by Bradley Williams</p>
 
-OptiCore v2, OPC V6 and the RDP Toolkit bundled into one lightweight Windows app.
+OptiCore v2, OPC V6 and the RDP Toolkit bundled into one lightweight app. The Windows version is below. The Linux version is in [`linux/`](linux) and has [its own section](#linux).
 
 Nothing to install. It runs on Windows PowerShell 5.1 and .NET Framework 4.8, which come with every copy of Windows 10 and 11, including current builds.
 
@@ -57,6 +57,76 @@ Keep **Create a restore point** switched on (it is part of Recommended and Full 
 
 - If you sign in as a standard user and type an admin password at the prompt, the per-user tweaks (visual effects, background apps, ads ID) apply to the admin account. Sign in as an admin to run those.
 - Run **Release and renew IP** and **Reset Windows Firewall** at the machine, not over Remote Desktop. Both can drop your session.
+
+## Linux
+
+<p align="center"><img src="docs/linux-screenshot.png" width="820" alt="OPC V7 for Linux, Optimizer page"></p>
+
+The same app rebuilt for Linux: one window with Overview, Optimizer, Remote Desktop and a live console. It works on Ubuntu, Debian, Mint, Pop!_OS, Zorin, elementary, Fedora, openSUSE, Arch, Manjaro and EndeavourOS, with GNOME, KDE Plasma, Cinnamon, XFCE or MATE.
+
+It needs Python 3 and GTK 3 for Python, which nearly every desktop distro already has. If it says GTK is missing:
+
+| Distro | Command |
+|---|---|
+| Ubuntu, Debian, Mint | `sudo apt install python3-gi gir1.2-gtk-3.0` |
+| Fedora | `sudo dnf install python3-gobject gtk3` |
+| Arch, Manjaro | `sudo pacman -S python-gobject gtk3` |
+
+### Install
+
+```sh
+git clone https://github.com/shanesenbradz/Optimizing-Personal-Computer.git
+cd Optimizing-Personal-Computer/linux
+sudo ./install.sh --system
+```
+
+That puts it in `/opt/opc-v7` and adds **OPC V7** to your app menu. Use `./install.sh` without sudo to install for your account only, or just run `./opc-v7` from the folder to try it without installing. `--uninstall` removes it.
+
+The system install is the safer one: the files are owned by root, so nothing running as you can change the code that later runs as root.
+
+### How it asks for root
+
+The window runs as you. When a run includes steps that need root, OPC starts one helper with `pkexec` and your desktop asks for your password once for the whole run. Steps tagged **No password** (browser caches, thumbnails, Trash, desktop animations and the reports) never leave your account. Stop waits for apt, dnf, pacman or zypper to finish their current command, because killing a package manager mid-install can break packages.
+
+### What it does on Linux
+
+| Group | Steps |
+|---|---|
+| **Cleanup** | Timeshift or Snapper snapshot first, old files in /tmp, package cache, crash reports, journal trim, thumbnails, browser caches (including Snap and Flatpak browsers), pip and npm caches, unused packages and old kernels, unused Flatpak runtimes and old Snap revisions, Trash |
+| **Repair & Health** | Fix the package database, install all updates, SMART disk report, TRIM, failed services, firmware check (fwupd), print queue, font cache |
+| **Memory & Power** | Drop file cache, swappiness, performance power profile, move swap back into RAM |
+| **Services & Apps** | ModemManager and cups-browsed off, Bluetooth and Avahi off, Tracker or Baloo indexing off |
+| **System Tweaks** | Desktop animations off, more inotify watchers, journal size cap, faster shutdown, shorter GRUB menu |
+| **Network** | Flush DNS, TCP BBR, Wi-Fi power saving off, restart networking |
+| **Privacy** | Apport, Whoopsie, ABRT, popcon and Ubuntu MOTD news off |
+| **Reports** | Startup apps and slow boot services, biggest folders in your home |
+
+Same labels as Windows: **Safe**, **Moderate** and **Advanced**, plus **Slow** and **Needs restart**. Presets: Quick clean, Recommended, Deep clean and Full tune-up (every Safe and Moderate step).
+
+**Remote Desktop** turns this machine into an RDP server with xrdp (installs it, starts it, opens port 3389 in ufw or firewalld) so Windows Remote Desktop Connection can sign in to it. The client side connects out with FreeRDP or Remmina, with full screen, all monitors, admin session, port test and recent hosts.
+
+### Undoing changes on Linux
+
+Keep **Create a system snapshot** on (it is part of Recommended and Deep clean) and install Timeshift if you do not have it. Overview > Snapshots offers to install it. Every system tweak OPC makes lives in its own file, so deleting the file undoes it:
+
+| Tweak | File |
+|---|---|
+| Swappiness, inotify, BBR | `/etc/sysctl.d/90-opc-v7.conf` |
+| Journal size cap | `/etc/systemd/journald.conf.d/90-opc-v7.conf` |
+| Faster shutdown | `/etc/systemd/system.conf.d/90-opc-v7.conf` and `user.conf.d/90-opc-v7.conf` |
+| Wi-Fi power saving | `/etc/NetworkManager/conf.d/90-opc-v7-wifi.conf` |
+| GRUB timeout | backup of `/etc/default/grub` saved in the logs folder |
+
+Logs go to `~/.local/state/opcv7/logs`, settings to `~/.config/opcv7`.
+
+### Linux files
+
+| File | Purpose |
+|---|---|
+| `linux/opc-v7-linux.py` | The app itself (Python + GTK 3). One file. |
+| `linux/opc-v7` | Launcher. Picks a Python that has GTK. |
+| `linux/install.sh` | Installs to your app menu. `--system`, `--uninstall`. |
+| `linux/opc-v7.png` | Icon. |
 
 ## License
 
