@@ -1118,6 +1118,7 @@ list.nav row { border-radius: 8px; min-height: 36px; margin-bottom: 2px; padding
 list.nav row label { color: #a1a1a6; font-weight: 500; }
 list.nav row image { color: #85858b; }
 list.nav row:hover { background-color: #19191b; }
+list.nav row:focus { box-shadow: inset 0 0 0 1px alpha(#ededed, 0.24); }
 list.nav row:selected { background-color: #232325; box-shadow: inset 0 1px 0 alpha(#ffffff, 0.06); }
 list.nav row:selected label { color: #ededed; }
 list.nav row:selected image { color: #ededed; }
@@ -1472,6 +1473,7 @@ class App:
 
     def go(self, key):
         self.nav.select_row(self.nav_rows[key])
+        self.nav_rows[key].grab_focus()
 
     # ---------------------------------------------------------------- overview
     def page_scroller(self, child):
@@ -1524,7 +1526,7 @@ class App:
                 ("Recommended", "Snapshot first, then safe cleanup, repair and tuning.",
                  lambda b: self.run_preset("recommended")),
                 ("Full tune-up", "Every Safe and Moderate step. Takes a while.", lambda b: self.run_preset("full")),
-                ("Snapshots", "Open Timeshift to roll back a change.", lambda b: self.open_snapshots()))
+                ("Snapshots", "Open Timeshift to roll back a change", lambda b: self.open_snapshots()))
         for i, (t, d, cb) in enumerate(defs):
             b = Gtk.Button()
             styled(b, "tile")
@@ -1794,7 +1796,7 @@ class App:
         page = vbox()
         page.pack_start(label("Remote Desktop", "h1"), False, False, 0)
         page.pack_start(margins(label("Let other computers sign in to this one with xrdp, or connect out to a "
-                                      "Windows or Linux PC.", "sub", wrap=True), 4), False, False, 0)
+                                      "Windows or Linux PC", "sub", wrap=True), 4), False, False, 0)
         cols = hbox(16)
         cols.set_homogeneous(True)
 
@@ -1804,7 +1806,7 @@ class App:
         hv = vbox(4)
         hv.pack_start(label("This computer as a server", "h2"), False, False, 0)
         hv.pack_start(label("Uses xrdp, so Windows Remote Desktop Connection, Remmina or the Microsoft app can sign "
-                            "in here.", ("muted",), wrap=True), False, False, 0)
+                            "in here", ("muted",), wrap=True), False, False, 0)
         h.pack_start(hv, True, True, 0)
         rb = button("", "ghost", "refresh", "Refresh status")
         rb.set_valign(Gtk.Align.START)
@@ -1848,7 +1850,7 @@ class App:
         # client
         cl = vbox()
         cl.pack_start(label("Connect to another computer", "h2"), False, False, 0)
-        cl.pack_start(margins(label("Opens the session in FreeRDP or Remmina, whichever is installed.",
+        cl.pack_start(margins(label("Opens the session in FreeRDP or Remmina, whichever is installed",
                                     ("muted",), wrap=True), 4), False, False, 0)
         fg = Gtk.Grid(column_spacing=12, row_spacing=8)
         fg.attach(label("Computer name or IP", "muted"), 0, 0, 1, 1)
@@ -1867,6 +1869,7 @@ class App:
         fg.attach(self.e_user, 0, 3, 2, 1)
         cl.pack_start(margins(fg, 20), False, False, 0)
         self.recent_box = hbox(8)
+        self.recent_box.set_no_show_all(True)
         cl.pack_start(margins(self.recent_box, 12), False, False, 0)
         opts = vbox(12)
         self.sw_full = self.switch_line(opts, "Full screen", self.s.get("rdp_full"))
@@ -2037,7 +2040,10 @@ class App:
             b = button(r, "chip")
             b.connect("clicked", lambda w, v=r: self.pick_recent(v))
             self.recent_box.pack_start(b, False, False, 0)
-        self.recent_box.show_all()
+        if rec:
+            self.recent_box.show_all()
+        else:
+            self.recent_box.hide()
 
     def pick_recent(self, v):
         m = re.match(r"^(.+):(\d+)$", v)
